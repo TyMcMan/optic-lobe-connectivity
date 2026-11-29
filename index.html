@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Optic lobe type-to-type connectivity (227 × 227)</title>
 <style>
-.viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f5f5f5;--text-primary:#191919;--text-secondary:#666666;--grid:#e3e3e3;--sep:rgba(0,0,0,.18);--hl:#f47230;--zero:#ffffff}
-@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--sep:rgba(255,255,255,.18);--hl:#e76624;--zero:#191919}}
-:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--sep:rgba(255,255,255,.18);--hl:#e76624;--zero:#191919}
+.viz-root{color-scheme:light;--np-LA:#257de0;--np-ME:#f47230;--np-AME:#00b894;--np-LO:#f2a600;--np-LOP:#ee7fac;--np-PLP:#008a17;--surface-1:#ffffff;--surface-2:#f5f5f5;--text-primary:#191919;--text-secondary:#666666;--grid:#e3e3e3;--sep:rgba(0,0,0,.18);--hl:#f47230;--zero:#ffffff}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--np-LA:#338ced;--np-ME:#e76624;--np-AME:#00a888;--np-LO:#d28e05;--np-LOP:#e24d8b;--np-PLP:#0aac23;--surface-1:#191919;--surface-2:#222222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--sep:rgba(255,255,255,.18);--hl:#e76624;--zero:#191919}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--np-LA:#338ced;--np-ME:#e76624;--np-AME:#00a888;--np-LO:#d28e05;--np-LOP:#e24d8b;--np-PLP:#0aac23;--surface-1:#191919;--surface-2:#222222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--sep:rgba(255,255,255,.18);--hl:#e76624;--zero:#191919}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -41,6 +41,19 @@ canvas{display:block;touch-action:none}
 .panel td a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--text-secondary);cursor:pointer}
 .bar{display:inline-block;height:6px;border-radius:0 3px 3px 0;background:#2370cd;vertical-align:middle;margin-right:6px}
 .empty{color:var(--text-secondary);font-size:13px}
+#diagram{margin:0 0 14px}
+#diagram svg{display:block;width:100%;height:auto;overflow:visible}
+#diagram .cap{color:var(--text-secondary);font-size:12px;margin-top:4px}
+#diagram .np{cursor:pointer}
+#diagram .np:focus{outline:none}
+#diagram .np:focus-visible .shape{stroke:var(--text-primary);stroke-width:2}
+#diagram .np:hover .shape{stroke:var(--text-primary);stroke-width:1.5}
+#diagram text{font:11px system-ui,sans-serif;fill:var(--text-primary);pointer-events:none}
+#diagram text.t2{fill:var(--text-secondary);font-size:10px}
+#diagram text.tag{font-weight:650;font-size:10.5px}
+.npkey{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--text-secondary);font-size:12px;margin-top:6px}
+.npkey span{display:inline-flex;align-items:center;gap:5px}
+.npkey i{display:inline-block;width:10px;height:10px;border-radius:2px}
 .about{font-size:13px;line-height:1.5;margin:0 0 14px}
 .about p{margin:0 0 6px}
 .about .lbl{color:var(--text-secondary)}
@@ -76,6 +89,7 @@ canvas{display:block;touch-action:none}
   <label>Order <select id="order">
     <option value="fam">By family</option>
     <option value="clu">By connectivity cluster (authors' data)</option>
+    <option value="np">By neuropil</option>
     <option value="hier">By connectivity similarity</option>
     <option value="alpha">Alphabetical</option>
   </select></label>
@@ -84,6 +98,13 @@ canvas{display:block;touch-action:none}
     <option value="10">10 synapses</option>
     <option value="100">100 synapses</option>
     <option value="1000">1,000 synapses</option>
+  </select></label>
+  <label>Neuropil <select id="npf">
+    <option value="">all connections</option>
+    <option value="LA">only lamina</option>
+    <option value="ME">only medulla</option>
+    <option value="LO">only lobula</option>
+    <option value="LOP">only lobula plate</option>
   </select></label>
   <label><input type="checkbox" id="pr"> Add photoreceptors (R1‑6, R7, R8)</label>
   <label>Find <input type="search" id="find" list="typelist" placeholder="e.g. Tm5c" size="10"></label>
@@ -99,9 +120,10 @@ canvas{display:block;touch-action:none}
       <span id="legLabel">Synapses</span>
       <div><canvas id="leg" width="260" height="10"></canvas><div class="ticks" id="legTicks"></div></div>
     </div>
-    <div class="axis-note">Rows = presynaptic (from) · columns = postsynaptic (to). Drag to zoom in, double‑click to zoom out. Click a cell to inspect its row type; Alt/⌥‑click for its column type.</div>
+    <div class="npkey" id="npkey"></div>
+    <div class="axis-note">Rows = presynaptic (from) · columns = postsynaptic (to). Coloured strips: left = neuropil where the row type mainly makes outputs; top = where the column type mainly receives inputs. Drag to zoom in, double‑click to zoom out. Click a cell to inspect its row type; Alt/⌥‑click for its column type.</div>
   </div>
-  <div class="panel" id="panel"><div class="empty">Click a cell or search for a type to see its strongest inputs and outputs.</div></div>
+  <div class="panel"><div id="diagram"></div><div id="panel"><div class="empty">Click a cell or search for a type to see its strongest inputs and outputs.</div></div></div>
 </div>
 
 <section class="glossary">
@@ -115,7 +137,7 @@ canvas{display:block;touch-action:none}
 </section>
 
 <div class="foot">
-  Data: <a href="https://github.com/murthylab/visual-system-parts-list" target="_blank" rel="noopener">murthylab/visual-system-parts-list</a> (type_to_type_connection_and_synapse_counts.csv), which applies the paper's thresholds (≥2 synapses per cell-to-cell connection in the optic lobe, ≥5 in the central brain). Percentages use each type's total input or output across all partners in that table, including boundary types outside the 227, so a row or column of the 227×227 view will not sum to 100%. “Connectivity similarity” order is average-linkage clustering on cosine distance between concatenated input and output fraction vectors, computed here in the spirit of the paper's Fig. 2c; “connectivity cluster” order uses the 13 cluster labels in the repo's Fig. 3 node table (Sm43 has none); their numbers differ from the 16 clusters named in the paper's text, so the subsystem names shown here were matched by membership, and those marked “likely” are inferred. Family and type descriptions summarize the paper and well-established fly-vision findings. Transmitters are the paper's predictions. Article: <a href="https://www.nature.com/articles/s41586-024-07981-1" target="_blank" rel="noopener">doi:10.1038/s41586-024-07981-1</a>.
+  Data: <a href="https://github.com/murthylab/visual-system-parts-list" target="_blank" rel="noopener">murthylab/visual-system-parts-list</a> (type_to_type_connection_and_synapse_counts.csv), which applies the paper's thresholds (≥2 synapses per cell-to-cell connection in the optic lobe, ≥5 in the central brain). Percentages use each type's total input or output across all partners in that table, including boundary types outside the 227, so a row or column of the 227×227 view will not sum to 100%. “Connectivity similarity” order is average-linkage clustering on cosine distance between concatenated input and output fraction vectors, computed here in the spirit of the paper's Fig. 2c; “connectivity cluster” order uses the 13 cluster labels in the repo's Fig. 3 node table (Sm43 has none); their numbers differ from the 16 clusters named in the paper's text, so the subsystem names shown here were matched by membership, and those marked “likely” are inferred. Neuropils come from Supplementary Data 1, which lists each type's input and output neuropils in order but without amounts; a connection's neuropil is inferred as where the presynaptic type has outputs and the postsynaptic type has inputs (one candidate for 81% of synapses, several for 19%). The optic lobe drawing is a schematic, not real geometry. Family and type descriptions summarize the paper and well-established fly-vision findings. Transmitters are the paper's predictions. Article: <a href="https://www.nature.com/articles/s41586-024-07981-1" target="_blank" rel="noopener">doi:10.1038/s41586-024-07981-1</a>.
 </div>
 <div id="tip" role="tooltip"></div>
 </div>
@@ -131,6 +153,10 @@ for (const [i,j,s] of D.cells) M[i*NALL+j] = s;
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
 const pct = x => x >= 0.1 ? (x*100).toFixed(1)+'%' : x >= 0.001 ? (x*100).toFixed(2)+'%' : (x*100).toPrecision(2)+'%';
+const NPN = {LA:'lamina', ME:'medulla', AME:'accessory medulla', LO:'lobula', LOP:'lobula plate', PLP:'central brain (PLP)'};
+const NPRANK = {LA:0, ME:1, AME:2, LO:3, LOP:4, PLP:5};
+function cand(i,j){ const a=T[i].no||[], b=T[j].ni||[]; return a.filter(x=>b.includes(x)); }
+function npList(l){ return l.map(x=>NPN[x]||x).join(' or '); }
 const NTN = {ACH:'acetylcholine',GABA:'GABA',GLUT:'glutamate',DA:'dopamine',HIST:'histamine','':'—'};
 
 // typelist
@@ -140,8 +166,12 @@ T.forEach(t => { const o = document.createElement('option'); o.value = t.n; dl.a
 // orders over intrinsic indices
 const famOrder = [...Array(NI).keys()];
 const alphaOrder = [...Array(NI).keys()].sort((a,b)=>T[a].n.localeCompare(T[b].n,undefined,{numeric:true}));
-const ORD = {fam: famOrder, clu: D.corder, hier: D.hier, alpha: alphaOrder};
-const GROUPKEY = {fam: t=>t.f, clu: t=>t.c||'—', hier: null, alpha: null};
+function npKey(t){ const a=(t.ni||[])[0]||'?', b=(t.no||[])[0]||'?'; return a===b ? a : a+'→'+b; }
+function npRank(t){ const a=(t.ni||[])[0], b=(t.no||[])[0]; return (NPRANK[a]??9)*10 + (a===b ? 5 : (NPRANK[b]??9) + (NPRANK[b] < NPRANK[a] ? 0 : 1)); }
+const hierPos = new Map(D.hier.map((i,k)=>[i,k]));
+const npOrder = [...Array(NI).keys()].sort((x,y)=> npRank(T[x])-npRank(T[y]) || npKey(T[x]).localeCompare(npKey(T[y])) || hierPos.get(x)-hierPos.get(y));
+const ORD = {fam: famOrder, clu: D.corder, np: npOrder, hier: D.hier, alpha: alphaOrder};
+const GROUPKEY = {fam: t=>t.f, clu: t=>t.c||'—', np: t=>npKey(t), hier: null, alpha: null};
 
 // ramps (validated reference blue ramp)
 const RAMP = ['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#338ced','#257de0','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
@@ -154,13 +184,14 @@ function rampAt(u, dark){ // u in [0,1]; light: light->dark; dark: dark->light
   return stops[k].map((c,ii)=>Math.round(c+(stops[k+1][ii]-c)*f));
 }
 
-let state = {mode:'syn', order:'fam', thr:0, pr:false, sel:null, view:null};
+let state = {mode:'syn', order:'fam', thr:0, pr:false, sel:null, view:null, npf:''};
 let order = [];   // displayed indices
 let N = 0;
 
 function value(i,j){
   const s = M[i*NALL+j];
   if (s <= 0 || s < state.thr) return 0;
+  if (state.npf && !cand(i,j).includes(state.npf)) return 0;
   if (state.mode==='syn') return s;
   if (state.mode==='in') return s / T[j].tin;
   return s / T[i].tout;
@@ -245,9 +276,9 @@ function draw(){
     const fs = Math.min(12, Math.max(8, cp*0.8));
     c.font = fs+'px system-ui, sans-serif'; c.fillStyle = css('--text-primary');
     c.textAlign='right'; c.textBaseline='middle';
-    for (let k=0;k<V.n;k++){ const t = T[order[V.r0+k]]; if(!t) break; c.fillText(t.n, gutter-6, gutter+(k+.5)*cp); }
+    for (let k=0;k<V.n;k++){ const t = T[order[V.r0+k]]; if(!t) break; c.fillText(t.n, gutter-12, gutter+(k+.5)*cp); }
     c.save();
-    for (let k=0;k<V.n;k++){ const t = T[order[V.c0+k]]; if(!t) break; c.save(); c.translate(gutter+(k+.5)*cp, gutter-6); c.rotate(-Math.PI/2); c.textAlign='left'; c.fillText(t.n,0,0); c.restore(); }
+    for (let k=0;k<V.n;k++){ const t = T[order[V.c0+k]]; if(!t) break; c.save(); c.translate(gutter+(k+.5)*cp, gutter-12); c.rotate(-Math.PI/2); c.textAlign='left'; c.fillText(t.n,0,0); c.restore(); }
     c.restore();
   } else if (groups.length){
     // group labels where room
@@ -258,10 +289,16 @@ function draw(){
         const a = Math.max(0,(g.s-o)*cp), b = Math.min(size,(g.e-o)*cp);
         if (b-a < 11) continue;
         const name = shortName(g.name);
-        if (axis==='r'){ c.textAlign='right'; c.fillText(fit(c,name,gutter-8), gutter-6, gutter+(a+b)/2); }
-        else { c.save(); c.translate(gutter+(a+b)/2, gutter-6); c.rotate(-Math.PI/2); c.textAlign='left'; c.fillText(fit(c,name,gutter-8),0,0); c.restore(); }
+        if (axis==='r'){ c.textAlign='right'; c.fillText(fit(c,name,gutter-14), gutter-12, gutter+(a+b)/2); }
+        else { c.save(); c.translate(gutter+(a+b)/2, gutter-12); c.rotate(-Math.PI/2); c.textAlign='left'; c.fillText(fit(c,name,gutter-14),0,0); c.restore(); }
       }
     }
+  }
+  // neuropil strips
+  for (let k=0;k<V.n;k++){
+    const tr = T[order[V.r0+k]], tc = T[order[V.c0+k]];
+    if (tr){ c.fillStyle = css('--np-'+((tr.no||[])[0]||'ME')); c.fillRect(gutter-8, gutter+k*cp, 6, Math.max(cp-(cp>4?1:0),1)); }
+    if (tc){ c.fillStyle = css('--np-'+((tc.ni||[])[0]||'ME')); c.fillRect(gutter+k*cp, gutter-8, Math.max(cp-(cp>4?1:0),1), 6); }
   }
   // axis titles
   c.fillStyle = css('--text-secondary'); c.font = '11px system-ui, sans-serif'; c.textAlign='left'; c.textBaseline='alphabetic';
@@ -269,7 +306,7 @@ function draw(){
   drawOverlay();
 }
 const SHORT = {'Distal Medulla':'Dm','Proximal Medulla':'Pm','Serpentine Medulla':'Sm','Transmedullary':'Tm','Transmedullary Y':'TmY','Lobula Intrinsic':'Li','Lobula Plate Intrinsic':'LPi','Medulla Intrinsic':'Mi','Lamina Monopolar':'L1–L5','Translobula Plate':'Tlp','Y Neuron':'Y','T4 Neuron':'T4','T5 Neuron':'T5','Lobula Medulla Tangential':'LMt','Lobula Medulla Amacrine':'LMa','Medulla Lobula Tangential':'MLt','Proximal Distal Medulla Tangential':'PDt','Distal Medulla Dorsal Rim Area':'DmDRA','Lobula Lobula Plate Tangential':'LLPt','Lamina Wide Field':'Lawf','Centrifugal':'C2/C3','Lamina Intrinsic':'Lai','Lamina Tangential':'Lat','Medulla Lobula Lobula Plate Amacrine':'Am1','T1 Neuron':'T1','T2 Neuron':'T2','T3 Neuron':'T3','Photoreceptors':'R'};
-function shortName(n){ return SHORT[n] || n.replace('Cluster','Cl. '); }
+function shortName(n){ if (/^(LA|ME|AME|LO|LOP|PLP|\?)(→|$)/.test(n)) return n.replace('→',' → '); return SHORT[n] || n.replace('Cluster','Cl. '); }
 function fit(c,s,w){ if (c.measureText(s).width<=w) return s; while(s.length>2 && c.measureText(s+'…').width>w) s=s.slice(0,-1); return s+'…'; }
 
 let hover = null, drag = null;
@@ -322,6 +359,7 @@ function showTip(ev, r, c){
   if (s>0){
     tip.append(line('share of '+b.n+' input:', pct(s/b.tin)));
     tip.append(line('share of '+a.n+' output:', pct(s/a.tout)));
+    const cn = cand(i,j); tip.append(line('likely in:', cn.length ? npList(cn) : 'unclear'));
     if (s < state.thr) tip.append(line('', '(hidden by threshold)'));
   }
   for (const x of (a===b?[a]:[a,b])){
@@ -378,7 +416,7 @@ function resetZoom(){ state.view = {r0:0,c0:0,n:N}; $('reset').disabled = true; 
 $('reset').onclick = resetZoom;
 
 function select(i){
-  state.sel = i; renderPanel(); drawOverlay();
+  state.sel = i; renderPanel(); drawDiagram(); drawOverlay();
 }
 function renderPanel(){
   const P = $('panel'); P.replaceChildren();
@@ -393,6 +431,7 @@ function renderPanel(){
   add('note','',TYPEINFO[t.n]);
   add('', (fi.ab?fi.ab+' · ':'')+t.f+':', fi.role);
   add('', 'Shape:', fi.where);
+  add('', 'Neuropils:', (t.ni&&t.ni.length) ? 'input in '+t.ni.map(x=>NPN[x]||x).join(', ')+'; output in '+t.no.map(x=>NPN[x]||x).join(', ')+' (most first)' : '');
   add('', 'Subsystem:', subsys(t) ? subsys(t)+' ('+t.c.replace('Cluster','cluster ')+' in the authors\u2019 data)' : (t.c && t.c!=='Photoreceptors' ? t.c.replace('Cluster','cluster ')+' in the authors\u2019 data (no clear subsystem)' : ''));
   P.appendChild(ab);
   for (const dir of ['in','out']){
@@ -430,6 +469,66 @@ function drawLegend(){
   for (const v of s.ticks){ const sp=document.createElement('span'); sp.style.left = (u(v)*100)+'%'; sp.textContent = s.tf(v); tk.appendChild(sp); }
 }
 
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){ const e=document.createElementNS(SVGNS,tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+// schematic horizontal section: retina at left, central brain at right
+const NPSHAPE = {
+  LA:  {d:'M38,24 C52,70 52,150 38,196 L48,196 C62,150 62,70 48,24 Z', lx:43, ly:8, lab:'Lamina'},
+  ME:  {d:'M92,30 C128,58 132,162 92,190 L118,190 C158,160 158,60 118,30 Z', lx:118, ly:8, lab:'Medulla'},
+  AME: {d:'M120,196 m-11,0 a11,7 0 1,0 22,0 a11,7 0 1,0 -22,0', lx:120, ly:218, lab:'Acc. medulla'},
+  LO:  {d:'M178,96 C204,100 214,150 200,192 L176,192 C188,152 184,118 170,104 Z', lx:192, ly:206, lab:'Lobula'},
+  LOP: {d:'M196,30 C222,36 232,78 220,108 L204,108 C212,80 206,52 188,40 Z', lx:206, ly:8, lab:'Lobula plate'},
+  PLP: {d:'M262,40 C292,60 292,170 262,190 L300,190 L300,40 Z', lx:276, ly:206, lab:'Central brain'}
+};
+const NPCENTER = {LA:[43,110], ME:[124,110], AME:[120,196], LO:[190,150], LOP:[210,70], PLP:[282,115]};
+function drawDiagram(){
+  const box = $('diagram'); box.replaceChildren();
+  const svg = el('svg', {viewBox:'-4 -6 316 244', role:'img', 'aria-label':'Schematic of optic lobe neuropils'}, box);
+  const defs = el('defs', {}, svg);
+  const mk = el('marker', {id:'arr', viewBox:'0 0 10 10', refX:'8', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto-start-reverse'}, defs);
+  el('path', {d:'M0,0 L10,5 L0,10 z', fill:css('--text-primary')}, mk);
+  // retina + M7 line
+  el('path', {d:'M14,20 C30,70 30,150 14,200', fill:'none', stroke:css('--text-secondary'), 'stroke-width':'5', 'stroke-linecap':'round', opacity:'.35'}, svg);
+  const rt = el('text', {x:'14', y:'214', 'text-anchor':'middle', class:'t2'}, svg); rt.textContent='Retina';
+  const t = state.sel!=null ? T[state.sel] : null;
+  const ins = t ? (t.ni||[]) : [], outs = t ? (t.no||[]) : [];
+  for (const k of ['PLP','LOP','LO','ME','AME','LA']){
+    const S = NPSHAPE[k], g = el('g', {class:'np', tabindex:'0', role:'button', 'aria-label':'Zoom matrix to '+(NPN[k]||k)}, svg);
+    const isIn = ins.includes(k), isOut = outs.includes(k), on = isIn||isOut;
+    el('path', {d:S.d, class:'shape', fill:css('--np-'+k), 'fill-opacity': t ? (on ? (isOut ? .85 : .45) : .1) : .45,
+      stroke: on ? css('--text-primary') : 'none', 'stroke-width': on ? 1.5 : 0, 'stroke-dasharray': (isIn && !isOut) ? '4 3' : ''}, g);
+    const lab = el('text', {x:String(S.lx), y:String(S.ly), 'text-anchor':'middle', class: t && !on ? 't2' : ''}, g); lab.textContent = S.lab;
+    if (on){ const tg = el('text', {x:String(S.lx), y:String(S.ly+12), 'text-anchor':'middle', class:'tag'}, g); tg.textContent = isIn && isOut ? 'in + out' : isIn ? 'input' : 'output'; }
+    const go = () => zoomToNeuropil(k);
+    g.addEventListener('click', go); g.addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
+  }
+  { el('path', {d:'M106,34 C140,62 142,158 106,186', fill:'none', stroke:css('--text-secondary'), 'stroke-width':'1', 'stroke-dasharray':'2 3', 'pointer-events':'none'}, svg); }
+  // arrows: main input neuropil -> each output neuropil elsewhere
+  if (t && ins.length){
+    const a = ins[0];
+    for (const b of outs){ if (b===a) continue;
+      const [x1,y1]=NPCENTER[a], [x2,y2]=NPCENTER[b], mx=(x1+x2)/2, my=Math.min(y1,y2)-28;
+      el('path', {d:`M${x1},${y1} Q${mx},${my} ${x2},${y2}`, fill:'none', stroke:css('--text-primary'), 'stroke-width':'1.6', 'marker-end':'url(#arr)'}, svg);
+    }
+  }
+  const cap = document.createElement('div'); cap.className='cap';
+  cap.textContent = t ? `${t.n}: dashed outline = receives input there; solid fill = sends output there; arrows run from its main input neuropil. Schematic, not to scale.`
+                      : 'Optic lobe neuropils (schematic, not to scale; dotted line = serpentine layer M7). Click a type to see where it receives and sends synapses; click a neuropil to zoom to the types that live there.';
+  box.appendChild(cap);
+}
+function drawNpKey(){
+  const k = $('npkey'); k.replaceChildren();
+  for (const n of ['LA','ME','AME','LO','LOP','PLP']){ const s=document.createElement('span'); const i=document.createElement('i'); i.style.background=css('--np-'+n); s.append(i, document.createTextNode(NPN[n])); k.appendChild(s); }
+}
+function zoomToNeuropil(np){
+  if (state.order!=='np'){ state.order='np'; $('order').value='np'; }
+  buildImage();
+  const ks = order.map((i,k)=>npKey(T[i])===np?k:-1).filter(k=>k>=0);
+  if (!ks.length){ draw(); return; }
+  const a = ks[0], b = ks[ks.length-1];
+  const n = Math.min(N, Math.max(12, b-a+1)), s0 = Math.max(0, Math.min(a - Math.floor((n-(b-a+1))/2), N-n));
+  state.view = {r0:s0, c0:s0, n}; $('reset').disabled = (n===N); draw();
+}
 function renderGlossary(){
   const tb = $('gloss'); tb.replaceChildren();
   const fams = []; for (const t of T){ if (!fams.includes(t.f)) fams.push(t.f); }
@@ -455,11 +554,12 @@ function zoomToFamily(f){
   state.view = {r0:s0, c0:s0, n}; $('reset').disabled = false; draw();
   $('wrap').scrollIntoView({behavior:'smooth', block:'start'});
 }
-function full(){ buildImage(); layout(); draw(); drawLegend(); }
+function full(){ buildImage(); layout(); draw(); drawLegend(); drawNpKey(); drawDiagram(); }
 $('mode').onchange = e => { state.mode = e.target.value; buildImage(); draw(); drawLegend(); };
 $('order').onchange = e => { state.order = e.target.value; state.view=null; $('reset').disabled=true; buildImage(); draw(); };
 $('thr').onchange = e => { state.thr = +e.target.value; buildImage(); draw(); };
-$('pr').onchange = e => { state.pr = e.target.checked; state.view=null; $('reset').disabled=true; if(!state.pr && state.sel>=NI) state.sel=null; renderPanel(); buildImage(); draw(); };
+$('npf').onchange = e => { state.npf = e.target.value; buildImage(); draw(); };
+$('pr').onchange = e => { state.pr = e.target.checked; state.view=null; $('reset').disabled=true; if(!state.pr && state.sel>=NI) state.sel=null; renderPanel(); drawDiagram(); buildImage(); draw(); };
 $('find').addEventListener('change', e => {
   const q = e.target.value.trim().toLowerCase(); if(!q) return;
   let i = T.findIndex(t=>t.n.toLowerCase()===q); if (i<0) i = T.findIndex(t=>t.n.toLowerCase().startsWith(q));
