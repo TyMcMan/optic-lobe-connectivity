@@ -80,3 +80,37 @@ const FAMORDER = ['Photoreceptors','Lamina Monopolar','Centrifugal','Lamina Wide
   'T2 Neuron','T3 Neuron','T4 Neuron','T5 Neuron','Lobula Intrinsic','Lobula Plate Intrinsic','Translobula Plate','Y Neuron',
   'Medulla Lobula Tangential','Lobula Medulla Tangential','Proximal Distal Medulla Tangential','Lobula Lobula Plate Tangential',
   'Lobula Medulla Amacrine','Medulla Lobula Lobula Plate Amacrine'];
+const NPINFO = {
+  LA: {name:'Lamina', short:'First stop after the retina: pools photoreceptors that see the same point, adjusts contrast, and splits the signal into ON, OFF and luminance channels.',
+       role:'The first stop after the retina. The R1–6 photoreceptors that look at the same point in space converge on one “cartridge”, which pools their signal. Here it is adjusted for contrast and split into channels by the L cells: L1/L5 for ON (brightening), L2/L4 for OFF (darkening) and L3 for sustained brightness. Lai cells add sideways inhibition, and C2, C3 and Lawf cells feed signals back from the medulla.'},
+  ME: {name:'Medulla', short:'The largest neuropil and main processing stage: builds the ON/OFF channels, does the first colour comparisons, and prepares motion inputs.',
+       role:'The largest neuropil, with ten layers and one column per point in the visual field. The outer (distal) layers receive the L cells and the colour photoreceptors R7/R8, and Dm cells compare neighbouring columns there. The serpentine layer M7, home of the Sm family, carries fibres running across columns. The inner (proximal) layers hold Pm cells and the dendrites of T4. It builds the ON and OFF channels, does the first colour comparisons (R7 vs R8) and prepares the inputs for motion detection.'},
+  AME: {name:'Accessory medulla', short:'Small region at the front edge of the medulla, best known as part of the circadian clock.',
+       role:'A small region at the front edge of the medulla, best known as part of the fly’s circadian clock, where light information reaches clock neurons. It barely appears in this matrix: only Lat lists it, as an input site.'},
+  LO: {name:'Lobula', short:'Extracts features such as small or looming objects, colour and orientation, and sends them to the central brain.',
+       role:'Extracts features beyond wide-field motion: small moving objects, looming, colour and orientation. Tm and T2/T3 cells bring medulla signals here and Li interneurons refine them. Its main outputs are lobula columnar neurons, each specialised for a feature (for example small-target or looming detection), which project to the central brain; those are boundary neurons outside this matrix.'},
+  LOP: {name:'Lobula plate', short:'The motion centre: four layers, one per direction, fed by T4 (bright edges) and T5 (dark edges).',
+       role:'The motion centre. T4 (bright edges) and T5 (dark edges) send direction-selective signals into four layers, one per direction: front-to-back, back-to-front, up and down. LPi cells inhibit the opposite-direction layer, sharpening the tuning. Large wide-field cells outside this matrix (such as the HS and VS cells) read these layers to sense how the fly is turning or drifting, which steers flight and stabilises gaze.'},
+  PLP: {name:'Central brain (PLP)', short:'Posterior lateral protocerebrum: a central-brain region beside the optic lobe where visual output is used for behaviour.',
+       role:'The posterior lateral protocerebrum, a central-brain region beside the optic lobe where visual projection neurons deliver their output for behaviour. Only a few optic lobe types reach it (Lat, MLt5, MLt7); most traffic into it comes from boundary neurons that aren’t in this matrix.'}
+};
+const TOUR = [
+  {id:'onoff', title:'ON & OFF channels',
+   types:['R1-6','L1','L2','L3','L4','L5','C2','C3','Mi1','Tm3','Mi4','Mi9','Tm1','Tm2','Tm4','Tm9'],
+   text:'Photoreceptor signals split in two in the lamina. L1 drives the ON side (light getting brighter): 122,741 synapses onto Mi1 and 113,162 onto L5. L2 drives the OFF side (light getting darker): L2 → Tm1, at 172,310 synapses, is the strongest type-to-type connection in the whole dataset. Read the rows of L1 and L2 to see the two channels fan out.'},
+  {id:'motion', title:'Motion detectors',
+   types:['Mi1','Tm3','Mi4','Mi9','Tm1','Tm2','Tm4','Tm9','CT1','T4a','T4b','T4c','T4d','T5a','T5b','T5c','T5d'],
+   text:'T4 (bright edges) and T5 (dark edges) are the fly’s elementary motion detectors. Each T4 gets 33–37% of its input from Mi1, plus Tm3, Mi9 and Mi4. Each T5 instead listens to OFF cells (Tm9 18–21%, Tm2 about 17%, Tm1 13–15%) and to CT1, a single giant inhibitory cell (14–17%). The four subtypes of each share almost identical inputs; what differs is how the inputs are arranged across neighbouring columns, which this type-level matrix can’t show.'},
+  {id:'lop', title:'One direction per cell', thr:1000,
+   types:['T4a','T5a','T4b','T5b','T4c','T5c','T4d','T5d','LPi01','LPi02','LPi14','LPi05','LPi10','LPi12','LPi15','LPi03','LPi04','LPi08','LPi09','LPi07','LPi06','LPi11','LPi13'],
+   text:'In the lobula plate each LPi type listens to motion in a single direction. 14 of the 15 LPi types get at least 93% of their T4/T5 input from one subtype pair (a, b, c or d); here they are sorted by that direction, so the input forms a staircase (connections under 1,000 synapses are hidden here so the pattern stands out). The one exception, LPi07, splits its input between upward and downward (c and d). The LPi rows show the payoff: LPi14 takes its input from direction a, but its inhibitory (GABA) output goes to the opposite direction: 5,494 synapses onto T4b/T5b versus 308 onto T4a/T5a. That is opponent inhibition, wired in.'},
+  {id:'colour', title:'Colour circuits', thr:1000,
+   types:['R7','R8','L3','Dm8a','Dm8b','Dm9','Dm11','Dm2','Mi15','Tm5a','Tm5b','Tm5c','Tm5d','Tm5e','Tm5f','Tm20'],
+   text:'R7 (UV) and R8 (blue/green) feed the colour pathway. Dm8 splits into two types with strikingly selective outputs: Dm8a → Tm5a 5,761 synapses vs 694 onto Tm5b, while Dm8b → Tm5b 9,444 vs only 133 onto Tm5a. The two Dm8 types are hard or impossible to tell apart by shape; connectivity separates them. (Connections under 1,000 synapses are hidden in this view.) L3 supplies 25% of Tm5c’s input, so brightness and colour mix early.'},
+  {id:'form', title:'Form vision',
+   types:['Tm1','Tm2','Mi4','T2a','Tm9','TmY10','Dm3p','Dm3q','Dm3v','TmY4','TmY9q','TmY9q⊥','TmY5a','Li27','Li28','Li10'],
+   text:'Six types (Dm3p/q/v, TmY4, TmY9q, TmY9q⊥) form their own cluster that a companion paper predicts is orientation-selective: a subsystem for seeing edges and shapes. Their biggest input is the OFF cell Tm1 (99,051 synapses), 39% of their output stays within the six, and the rest goes mostly to lobula interneurons Li28, Li27 and Li10 and to TmY5a.'},
+  {id:'sm', title:'The new Sm family',
+   types:null, family:'Serpentine Medulla',
+   text:'The serpentine medulla (Sm) family is new in this paper and has more types than any other: 43 types, 1,488 cells in the right optic lobe. They live in the medulla’s serpentine layer (M7) and take part in 5.6% of the synapses among intrinsic types. What they do is still mostly unknown, which makes this block of the matrix one of its most open questions.'}
+];

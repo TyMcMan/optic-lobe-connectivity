@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Optic lobe type-to-type connectivity (227 × 227)</title>
+<meta name="description" content="Interactive 227 × 227 cell-type wiring diagram of the fruit fly's optic lobe (Matsliah et al., Nature 2024), with a guided tour of its ON/OFF, motion, colour and form circuits.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The fly's visual wiring diagram, cell type by cell type">
+<meta property="og:description" content="38,500 neurons collapsed onto 227 cell types: an interactive connectivity matrix with a guided tour of the fly's visual circuits.">
+<meta property="og:url" content="https://tymcman.github.io/optic-lobe-connectivity/">
+<meta property="og:image" content="https://tymcman.github.io/optic-lobe-connectivity/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The fly's visual wiring diagram, cell type by cell type">
+<meta name="twitter:description" content="38,500 neurons → 227 cell types → one interactive matrix, with a guided tour of the fly's motion, colour and form circuits.">
+<meta name="twitter:image" content="https://tymcman.github.io/optic-lobe-connectivity/og.png">
 <style>
 .viz-root{color-scheme:light;--np-LA:#257de0;--np-ME:#f47230;--np-AME:#00b894;--np-LO:#f2a600;--np-LOP:#ee7fac;--np-PLP:#008a17;--surface-1:#ffffff;--surface-2:#f5f5f5;--text-primary:#191919;--text-secondary:#666666;--grid:#e3e3e3;--sep:rgba(0,0,0,.18);--hl:#f47230;--zero:#ffffff}
 @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--np-LA:#338ced;--np-ME:#e76624;--np-AME:#00a888;--np-LO:#d28e05;--np-LOP:#e24d8b;--np-PLP:#0aac23;--surface-1:#191919;--surface-2:#222222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--sep:rgba(255,255,255,.18);--hl:#e76624;--zero:#191919}}
@@ -14,6 +26,26 @@ body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .viz-root{background:var(--surface-1);color:var(--text-primary);min-height:100vh;padding:20px 24px 32px}
 h1{font-size:20px;margin:0 0 4px;font-weight:650}
 .sub{color:var(--text-secondary);margin:0 0 16px;max-width:900px}
+.hero{max-width:1000px;margin-bottom:18px}
+.hero h1{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+.hero .lede{font-size:15.5px;line-height:1.55;margin:0 0 16px;max-width:820px}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px}
+.figs div{display:flex;flex-direction:column;min-width:120px}
+.figs b{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+.figs span{color:var(--text-secondary);font-size:12.5px;max-width:170px}
+.tour{margin:6px 0 18px;max-width:1240px}
+.tour-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.tour-head h2{font-size:16px;margin:0}
+.tour-head span{color:var(--text-secondary);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:999px;padding:7px 14px;min-height:36px}
+.chips button[aria-pressed="true"]{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+.tour-card{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;margin-top:12px;padding:12px 14px;background:var(--surface-2);border-radius:8px;max-width:1000px}
+.tour-card[hidden]{display:none}
+.tour-card h3{margin:0 0 4px;font-size:15px}
+.tour-card p{margin:0;font-size:14px;line-height:1.55;max-width:760px}
+.tour-card button{flex:none}
+@media(max-width:600px){.tour-card{flex-direction:column}}
 .controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
 .controls label{color:var(--text-secondary);font-size:13px;display:flex;align-items:center;gap:6px}
 select,input[type=search],button{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-2);border:1px solid var(--grid);border-radius:6px;padding:5px 8px}
@@ -69,16 +101,37 @@ canvas{display:block;touch-action:none}
 .glossary td.n{text-align:right;font-variant-numeric:tabular-nums}
 .glossary tr.fr{cursor:pointer}
 .glossary tr.fr:hover td{background:var(--surface-2)}
+.glossary .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+.glossary td.npn{white-space:nowrap;font-weight:600}
 .glossary .wh{color:var(--text-secondary);font-size:12px}
 @media(max-width:700px){.glossary td.wh-col,.glossary th.wh-col{display:none}}
+.glossary td.cnt{white-space:nowrap}
+@media(max-width:600px){.glossary td.npn,.glossary td.cnt{white-space:normal}.glossary td,.glossary th{padding:6px 5px}.figs{display:grid;grid-template-columns:1fr 1fr}}
 .foot{color:var(--text-secondary);font-size:12px;margin-top:22px;max-width:980px}
 .foot a{color:inherit}
 </style>
 </head>
 <body>
 <div class="viz-root">
-<h1>Type-to-type wiring diagram of the fly optic lobe</h1>
-<p class="sub">Each cell is the number of synapses from a presynaptic cell type (row) to a postsynaptic cell type (column), summed over both optic lobes — 38,500 intrinsic neurons collapsed onto 227 types (Matsliah et al., <i>Nature</i> 2024, FlyWire v783).</p>
+<header class="hero">
+  <h1>The fly’s visual wiring diagram, one cell type at a time</h1>
+  <p class="lede">The optic lobe of the fruit fly holds about 38,500 intrinsic neurons. Using the FlyWire connectome, Matsliah et al. (<i>Nature</i>, 2024) sorted them into 227 cell types by who they connect to, shrinking a 38,500 × 38,500 wiring diagram to the 227 × 227 matrix below. Each square is the number of synapses one type makes onto another, summed over both optic lobes.</p>
+  <div class="figs">
+    <div><b>227</b><span>cell types (plus 3 photoreceptor types)</span></div>
+    <div><b>17.2M</b><span>synapses between them</span></div>
+    <div><b>40%</b><span>of type pairs connected at all</span></div>
+    <div><b>172,310</b><span>synapses in the strongest link, L2 → Tm1</span></div>
+  </div>
+</header>
+
+<section class="tour" aria-label="Guided tour">
+  <div class="tour-head"><h2>Guided tour</h2><span>Each stop shows one circuit as a small matrix you can hover.</span></div>
+  <div class="chips" id="chips"></div>
+  <div class="tour-card" id="tourCard" hidden>
+    <div><h3 id="tourTitle"></h3><p id="tourText"></p></div>
+    <button id="tourExit">Back to full matrix</button>
+  </div>
+</section>
 
 <div class="controls">
   <label>Value <select id="mode">
@@ -127,13 +180,22 @@ canvas{display:block;touch-action:none}
 </div>
 
 <section class="glossary">
+  <h2>What each neuropil does</h2>
+  <p class="sub">Signals run retina → lamina → medulla → lobula and lobula plate → central brain, keeping a map of the visual field (about 800 columns) through the first four. “Types” counts how many of the matrix's types live entirely there, and how many have any synapses there. Click a row to zoom the matrix to that neuropil.</p>
+  <table>
+    <thead><tr><th>Neuropil</th><th>What it does</th><th style="text-align:right">Types</th></tr></thead>
+    <tbody id="npgloss"></tbody>
+  </table>
+</section>
+
+<section class="glossary">
   <h2>What the cell families do</h2>
   <p class="sub">Each name is a family of cell types; the number is how many types it has in the matrix. Click a row to zoom to that family. Hover a cell or click a type for type-specific notes.</p>
   <table>
     <thead><tr><th>Family</th><th>Full name</th><th class="wh-col">Shape · where it sits</th><th>What it does</th><th style="text-align:right">Types</th></tr></thead>
     <tbody id="gloss"></tbody>
   </table>
-  <p class="sub" style="margin-top:10px">Neuropils run in signal order: retina → lamina → medulla (distal, serpentine layer, proximal) → lobula and lobula plate → central brain. Transmitters are the paper's predictions: acetylcholine is excitatory, GABA inhibitory, and glutamate usually inhibitory in the fly.</p>
+  <p class="sub" style="margin-top:10px">Transmitters are the paper's predictions: acetylcholine is excitatory, GABA inhibitory, and glutamate usually inhibitory in the fly.</p>
 </section>
 
 <div class="foot">
@@ -184,7 +246,7 @@ function rampAt(u, dark){ // u in [0,1]; light: light->dark; dark: dark->light
   return stops[k].map((c,ii)=>Math.round(c+(stops[k+1][ii]-c)*f));
 }
 
-let state = {mode:'syn', order:'fam', thr:0, pr:false, sel:null, view:null, npf:''};
+let state = {mode:'syn', order:'fam', thr:0, pr:false, sel:null, view:null, npf:'', subset:null, tour:null};
 let order = [];   // displayed indices
 let N = 0;
 
@@ -205,7 +267,7 @@ function u(v){ const s = scaleInfo(); return (Math.log10(v)-Math.log10(s.lo))/(M
 // offscreen 1px-per-cell image
 const off = document.createElement('canvas');
 function buildImage(){
-  order = (state.pr ? [NI, NI+1, NI+2] : []).concat(ORD[state.order]);
+  order = state.subset ? state.subset.slice() : (state.pr ? [NI, NI+1, NI+2] : []).concat(ORD[state.order]);
   N = order.length;
   off.width = N; off.height = N;
   const ctx = off.getContext('2d'), img = ctx.createImageData(N,N), dark = isDark();
@@ -235,7 +297,7 @@ function cellPx(){ return G.size / state.view.n; }
 function css(v){ return getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(v).trim(); }
 
 function groupsInView(){
-  const key = GROUPKEY[state.order]; if (!key) return [];
+  const key = GROUPKEY[state.order]; if (!key || state.subset) return [];
   const out = []; let start = 0;
   for (let k=1;k<=N;k++){
     const a = T[order[k-1]], b = k<N ? T[order[k]] : null;
@@ -414,6 +476,7 @@ ov.addEventListener('pointerup', ev => {
 ov.addEventListener('dblclick', resetZoom);
 function resetZoom(){ state.view = {r0:0,c0:0,n:N}; $('reset').disabled = true; draw(); }
 $('reset').onclick = resetZoom;
+$('tourExit').onclick = exitTour;
 
 function select(i){
   state.sel = i; renderPanel(); drawDiagram(); drawOverlay();
@@ -491,6 +554,9 @@ function drawDiagram(){
   el('path', {d:'M14,20 C30,70 30,150 14,200', fill:'none', stroke:css('--text-secondary'), 'stroke-width':'5', 'stroke-linecap':'round', opacity:'.35'}, svg);
   const rt = el('text', {x:'14', y:'214', 'text-anchor':'middle', class:'t2'}, svg); rt.textContent='Retina';
   const t = state.sel!=null ? T[state.sel] : null;
+  const capText = t ? `${t.n}: dashed outline = receives input there; solid fill = sends output there; arrows run from its main input neuropil. Schematic, not to scale. Hover a neuropil for what it does.`
+                    : 'Optic lobe neuropils (schematic, not to scale; dotted line = serpentine layer M7). Hover a neuropil for what it does, click it to zoom the matrix to its types, or click a type to see where it receives and sends synapses.';
+  const cap = document.createElement('div'); cap.className='cap'; cap.textContent = capText;
   const ins = t ? (t.ni||[]) : [], outs = t ? (t.no||[]) : [];
   for (const k of ['PLP','LOP','LO','ME','AME','LA']){
     const S = NPSHAPE[k], g = el('g', {class:'np', tabindex:'0', role:'button', 'aria-label':'Zoom matrix to '+(NPN[k]||k)}, svg);
@@ -499,6 +565,9 @@ function drawDiagram(){
       stroke: on ? css('--text-primary') : 'none', 'stroke-width': on ? 1.5 : 0, 'stroke-dasharray': (isIn && !isOut) ? '4 3' : ''}, g);
     const lab = el('text', {x:String(S.lx), y:String(S.ly), 'text-anchor':'middle', class: t && !on ? 't2' : ''}, g); lab.textContent = S.lab;
     if (on){ const tg = el('text', {x:String(S.lx), y:String(S.ly+12), 'text-anchor':'middle', class:'tag'}, g); tg.textContent = isIn && isOut ? 'in + out' : isIn ? 'input' : 'output'; }
+    const ttl = el('title', {}, g); ttl.textContent = NPINFO[k].name+': '+NPINFO[k].short;
+    g.addEventListener('mouseenter', ()=>{ cap.textContent = NPINFO[k].name+': '+NPINFO[k].short+' (Click to zoom the matrix to it.)'; });
+    g.addEventListener('mouseleave', ()=>{ cap.textContent = capText; });
     const go = () => zoomToNeuropil(k);
     g.addEventListener('click', go); g.addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
   }
@@ -511,9 +580,6 @@ function drawDiagram(){
       el('path', {d:`M${x1},${y1} Q${mx},${my} ${x2},${y2}`, fill:'none', stroke:css('--text-primary'), 'stroke-width':'1.6', 'marker-end':'url(#arr)'}, svg);
     }
   }
-  const cap = document.createElement('div'); cap.className='cap';
-  cap.textContent = t ? `${t.n}: dashed outline = receives input there; solid fill = sends output there; arrows run from its main input neuropil. Schematic, not to scale.`
-                      : 'Optic lobe neuropils (schematic, not to scale; dotted line = serpentine layer M7). Click a type to see where it receives and sends synapses; click a neuropil to zoom to the types that live there.';
   box.appendChild(cap);
 }
 function drawNpKey(){
@@ -521,6 +587,7 @@ function drawNpKey(){
   for (const n of ['LA','ME','AME','LO','LOP','PLP']){ const s=document.createElement('span'); const i=document.createElement('i'); i.style.background=css('--np-'+n); s.append(i, document.createTextNode(NPN[n])); k.appendChild(s); }
 }
 function zoomToNeuropil(np){
+  if (state.subset){ state.subset=null; state.tour=null; $('tourCard').hidden=true; renderChips(); }
   if (state.order!=='np'){ state.order='np'; $('order').value='np'; }
   buildImage();
   const ks = order.map((i,k)=>npKey(T[i])===np?k:-1).filter(k=>k>=0);
@@ -529,7 +596,41 @@ function zoomToNeuropil(np){
   const n = Math.min(N, Math.max(12, b-a+1)), s0 = Math.max(0, Math.min(a - Math.floor((n-(b-a+1))/2), N-n));
   state.view = {r0:s0, c0:s0, n}; $('reset').disabled = (n===N); draw();
 }
+function renderChips(){
+  const box = $('chips'); box.replaceChildren();
+  for (const s of TOUR){
+    const b = document.createElement('button'); b.textContent = s.title; b.setAttribute('aria-pressed', state.tour===s.id ? 'true':'false');
+    b.onclick = () => startTour(s.id); box.appendChild(b);
+  }
+}
+function startTour(id){
+  const s = TOUR.find(x=>x.id===id); if (!s) return;
+  const names = s.types || T.filter(t=>t.f===s.family).map(t=>t.n);
+  state.subset = names.map(n=>T.findIndex(t=>t.n===n)).filter(i=>i>=0);
+  state.tour = id; state.view = null; $('reset').disabled = true;
+  state.thr = s.thr || 0; $('thr').value = String(state.thr);
+  $('tourTitle').textContent = s.title; $('tourText').textContent = s.text; $('tourCard').hidden = false;
+  renderChips(); buildImage(); draw();
+}
+function exitTour(){
+  if (!state.subset) return;
+  state.subset = null; state.tour = null; state.view = null; $('tourCard').hidden = true; $('reset').disabled = true;
+  state.thr = 0; $('thr').value = '0';
+  renderChips(); buildImage(); draw();
+}
 function renderGlossary(){
+  const nb = $('npgloss'); nb.replaceChildren();
+  for (const k of ['LA','ME','AME','LO','LOP','PLP']){
+    const info = NPINFO[k], only = T.filter(t=>npKey(t)===k).length, any = T.filter(t=>(t.ni||[]).includes(k)||(t.no||[]).includes(k)).length;
+    const tr = document.createElement('tr'); tr.className='fr'; tr.tabIndex=0;
+    const a = document.createElement('td'); a.className='npn'; const sw=document.createElement('i'); sw.className='sw'; sw.style.background=css('--np-'+k); a.append(sw, document.createTextNode(info.name+(info.name.includes(k)?'':' ('+k+')')));
+    const b = document.createElement('td'); b.textContent = info.role;
+    const c = document.createElement('td'); c.className='n'; c.textContent = only+' only / '+any+' any'; c.classList.add('cnt');
+    tr.append(a,b,c);
+    const go = () => { zoomToNeuropil(k); $('wrap').scrollIntoView({behavior:'smooth', block:'start'}); };
+    tr.addEventListener('click', go); tr.addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
+    nb.appendChild(tr);
+  }
   const tb = $('gloss'); tb.replaceChildren();
   const fams = []; for (const t of T){ if (!fams.includes(t.f)) fams.push(t.f); }
   fams.sort((x,y)=>{ const i=FAMORDER.indexOf(x), j=FAMORDER.indexOf(y); return (i<0?99:i)-(j<0?99:j); });
@@ -544,6 +645,7 @@ function renderGlossary(){
   }
 }
 function zoomToFamily(f){
+  if (state.subset){ state.subset=null; state.tour=null; $('tourCard').hidden=true; renderChips(); }
   if (f==='Photoreceptors' && !state.pr){ state.pr = true; $('pr').checked = true; }
   if (state.order!=='fam'){ state.order='fam'; $('order').value='fam'; }
   buildImage();
@@ -556,7 +658,7 @@ function zoomToFamily(f){
 }
 function full(){ buildImage(); layout(); draw(); drawLegend(); drawNpKey(); drawDiagram(); }
 $('mode').onchange = e => { state.mode = e.target.value; buildImage(); draw(); drawLegend(); };
-$('order').onchange = e => { state.order = e.target.value; state.view=null; $('reset').disabled=true; buildImage(); draw(); };
+$('order').onchange = e => { state.order = e.target.value; state.view=null; if(state.subset){ state.subset=null; state.tour=null; $('tourCard').hidden=true; renderChips(); } $('reset').disabled=true; buildImage(); draw(); };
 $('thr').onchange = e => { state.thr = +e.target.value; buildImage(); draw(); };
 $('npf').onchange = e => { state.npf = e.target.value; buildImage(); draw(); };
 $('pr').onchange = e => { state.pr = e.target.checked; state.view=null; $('reset').disabled=true; if(!state.pr && state.sel>=NI) state.sel=null; renderPanel(); drawDiagram(); buildImage(); draw(); };
@@ -564,7 +666,8 @@ $('find').addEventListener('change', e => {
   const q = e.target.value.trim().toLowerCase(); if(!q) return;
   let i = T.findIndex(t=>t.n.toLowerCase()===q); if (i<0) i = T.findIndex(t=>t.n.toLowerCase().startsWith(q));
   if (i<0) return;
-  if (i>=NI && !state.pr){ state.pr = true; $('pr').checked = true; buildImage(); }
+  if (state.subset && !state.subset.includes(i)){ state.subset=null; state.tour=null; $('tourCard').hidden=true; renderChips(); buildImage(); }
+  if (i>=NI && !state.pr && !state.subset){ state.pr = true; $('pr').checked = true; buildImage(); }
   // zoom to a window centred on the type's diagonal
   const k = order.indexOf(i), n = Math.min(N, 40), s0 = Math.max(0, Math.min(k - Math.floor(n/2), N-n));
   state.view = {r0:s0, c0:s0, n}; $('reset').disabled = false;
@@ -574,6 +677,7 @@ new MutationObserver(full).observe(document.documentElement,{attributes:true,att
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', full);
 let rt; window.addEventListener('resize', ()=>{ clearTimeout(rt); rt=setTimeout(()=>{ layout(); draw(); },100); });
 renderGlossary();
+renderChips();
 full();
 })();
 </script>
