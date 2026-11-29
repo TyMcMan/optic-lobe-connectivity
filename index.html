@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optic lobe type-to-type connectivity (227 × 227)</title>
+<style>
+.viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f5f5f5;--text-primary:#191919;--text-secondary:#666666;--grid:#e3e3e3;--sep:rgba(0,0,0,.18);--hl:#f47230;--zero:#ffffff}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--sep:rgba(255,255,255,.18);--hl:#e76624;--zero:#191919}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--sep:rgba(255,255,255,.18);--hl:#e76624;--zero:#191919}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.viz-root{background:var(--surface-1);color:var(--text-primary);min-height:100vh;padding:20px 24px 32px}
+h1{font-size:20px;margin:0 0 4px;font-weight:650}
+.sub{color:var(--text-secondary);margin:0 0 16px;max-width:900px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.controls label{color:var(--text-secondary);font-size:13px;display:flex;align-items:center;gap:6px}
+select,input[type=search],button{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-2);border:1px solid var(--grid);border-radius:6px;padding:5px 8px}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.layout{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.matrix-wrap{position:relative;flex:1 1 640px;min-width:320px;max-width:980px}
+canvas{display:block;touch-action:none}
+#overlay{position:absolute;left:0;top:0;cursor:crosshair}
+.legend{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--text-secondary);font-size:12px}
+.legend canvas{border-radius:2px}
+.legend .ticks{position:relative;height:16px;width:260px}
+.legend .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis-note{color:var(--text-secondary);font-size:12px;margin-top:6px}
+#tip{position:fixed;pointer-events:none;background:var(--surface-1,#fff);color:var(--text-primary);border:1px solid var(--grid);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.35);display:none;z-index:10;min-width:190px}
+#tip .v{font-size:15px;font-weight:650}
+#tip .k{color:var(--text-secondary)}
+.panel{flex:0 1 330px;min-width:280px}
+.panel h2{font-size:16px;margin:0 0 2px}
+.panel .meta{color:var(--text-secondary);font-size:12px;margin-bottom:10px}
+.panel table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:14px}
+.panel th{text-align:left;color:var(--text-secondary);font-weight:500;border-bottom:1px solid var(--grid);padding:3px 4px}
+.panel td{padding:3px 4px;border-bottom:1px solid var(--grid)}
+.panel td.n{text-align:right;font-variant-numeric:tabular-nums}
+.panel td a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--text-secondary);cursor:pointer}
+.bar{display:inline-block;height:6px;border-radius:0 3px 3px 0;background:#2370cd;vertical-align:middle;margin-right:6px}
+.empty{color:var(--text-secondary);font-size:13px}
+.foot{color:var(--text-secondary);font-size:12px;margin-top:22px;max-width:980px}
+.foot a{color:inherit}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<h1>Type-to-type wiring diagram of the fly optic lobe</h1>
+<p class="sub">Each cell is the number of synapses from a presynaptic cell type (row) to a postsynaptic cell type (column), summed over both optic lobes — 38,500 intrinsic neurons collapsed onto 227 types (Matsliah et al., <i>Nature</i> 2024, FlyWire v783).</p>
+
+<div class="controls">
+  <label>Value <select id="mode">
+    <option value="syn">Synapses (log scale)</option>
+    <option value="in">% of postsynaptic type's input</option>
+    <option value="out">% of presynaptic type's output</option>
+  </select></label>
+  <label>Order <select id="order">
+    <option value="fam">By family</option>
+    <option value="clu">By paper's clusters (Fig. 2c)</option>
+    <option value="hier">By connectivity similarity</option>
+    <option value="alpha">Alphabetical</option>
+  </select></label>
+  <label>Hide below <select id="thr">
+    <option value="0">no threshold</option>
+    <option value="10">10 synapses</option>
+    <option value="100">100 synapses</option>
+    <option value="1000">1,000 synapses</option>
+  </select></label>
+  <label><input type="checkbox" id="pr"> Add photoreceptors (R1‑6, R7, R8)</label>
+  <label>Find <input type="search" id="find" list="typelist" placeholder="e.g. Tm5c" size="10"></label>
+  <datalist id="typelist"></datalist>
+  <button id="reset" disabled>Reset zoom</button>
+</div>
+
+<div class="layout">
+  <div class="matrix-wrap" id="wrap">
+    <canvas id="base"></canvas>
+    <canvas id="overlay"></canvas>
+    <div class="legend">
+      <span id="legLabel">Synapses</span>
+      <div><canvas id="leg" width="260" height="10"></canvas><div class="ticks" id="legTicks"></div></div>
+    </div>
+    <div class="axis-note">Rows = presynaptic (from) · columns = postsynaptic (to). Drag to zoom in, double‑click to zoom out. Click a cell to inspect its row type; Alt/⌥‑click for its column type.</div>
+  </div>
+  <div class="panel" id="panel"><div class="empty">Click a cell or search for a type to see its strongest inputs and outputs.</div></div>
+</div>
+
+<div class="foot">
+  Data: <a href="https://github.com/murthylab/visual-system-parts-list" target="_blank" rel="noopener">murthylab/visual-system-parts-list</a> (type_to_type_connection_and_synapse_counts.csv), which applies the paper's thresholds (≥2 synapses per cell-to-cell connection in the optic lobe, ≥5 in the central brain). Percentages use each type's total input or output across all partners in that table, including boundary types outside the 227, so a row or column of the 227×227 view will not sum to 100%. “Connectivity similarity” order is average-linkage clustering on cosine distance between concatenated input and output fraction vectors, computed here in the spirit of the paper's Fig. 2c; “paper's clusters” uses the cluster labels from the repo's Fig. 3 node table (Sm43 has none). Transmitters are the paper's predictions. Article: <a href="https://www.nature.com/articles/s41586-024-07981-1" target="_blank" rel="noopener">doi:10.1038/s41586-024-07981-1</a>.
+</div>
+<div id="tip" role="tooltip"></div>
+</div>
+
+<script>
+(async () => {
+const D = await (await fetch('matrix.json')).json();
+const T = D.types, NALL = T.length, NI = D.nIntr;
+// dense matrix
+const M = new Float64Array(NALL*NALL);
+for (const [i,j,s] of D.cells) M[i*NALL+j] = s;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+const pct = x => x >= 0.1 ? (x*100).toFixed(1)+'%' : x >= 0.001 ? (x*100).toFixed(2)+'%' : (x*100).toPrecision(2)+'%';
+const NTN = {ACH:'acetylcholine',GABA:'GABA',GLUT:'glutamate',DA:'dopamine',HIST:'histamine','':'—'};
+
+// typelist
+const dl = $('typelist');
+T.forEach(t => { const o = document.createElement('option'); o.value = t.n; dl.appendChild(o); });
+
+// orders over intrinsic indices
+const famOrder = [...Array(NI).keys()];
+const alphaOrder = [...Array(NI).keys()].sort((a,b)=>T[a].n.localeCompare(T[b].n,undefined,{numeric:true}));
+const ORD = {fam: famOrder, clu: D.corder, hier: D.hier, alpha: alphaOrder};
+const GROUPKEY = {fam: t=>t.f, clu: t=>t.c||'—', hier: null, alpha: null};
+
+// ramps (validated reference blue ramp)
+const RAMP = ['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#338ced','#257de0','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
+const hex2 = h => [1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+const RGB = RAMP.map(hex2);
+function isDark(){ return getComputedStyle(document.querySelector('.viz-root')).colorScheme.includes('dark'); }
+function rampAt(u, dark){ // u in [0,1]; light: light->dark; dark: dark->light
+  const stops = dark ? RGB.slice().reverse() : RGB;
+  const x = Math.min(1,Math.max(0,u))*(stops.length-1), k = Math.min(stops.length-2, Math.floor(x)), f = x-k;
+  return stops[k].map((c,ii)=>Math.round(c+(stops[k+1][ii]-c)*f));
+}
+
+let state = {mode:'syn', order:'fam', thr:0, pr:false, sel:null, view:null};
+let order = [];   // displayed indices
+let N = 0;
+
+function value(i,j){
+  const s = M[i*NALL+j];
+  if (s <= 0 || s < state.thr) return 0;
+  if (state.mode==='syn') return s;
+  if (state.mode==='in') return s / T[j].tin;
+  return s / T[i].tout;
+}
+function scaleInfo(){
+  if (state.mode==='syn') return {lo:1, hi:200000, label:'Synapses', ticks:[1,10,100,1e3,1e4,1e5], tf: v=> v>=1000? (v/1000)+'k' : String(v)};
+  return {lo:0.0005, hi:0.5, label: state.mode==='in' ? '% of postsynaptic input' : '% of presynaptic output', ticks:[0.001,0.01,0.1,0.5], tf: v=> (v*100)+'%'};
+}
+function u(v){ const s = scaleInfo(); return (Math.log10(v)-Math.log10(s.lo))/(Math.log10(s.hi)-Math.log10(s.lo)); }
+
+// offscreen 1px-per-cell image
+const off = document.createElement('canvas');
+function buildImage(){
+  order = (state.pr ? [NI, NI+1, NI+2] : []).concat(ORD[state.order]);
+  N = order.length;
+  off.width = N; off.height = N;
+  const ctx = off.getContext('2d'), img = ctx.createImageData(N,N), dark = isDark();
+  const z = dark ? [25,25,25] : [255,255,255];
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++){
+    const v = value(order[r], order[c]); const p = (r*N+c)*4;
+    const col = v>0 ? rampAt(Math.max(0.02,u(v)), dark) : z;
+    img.data[p]=col[0]; img.data[p+1]=col[1]; img.data[p+2]=col[2]; img.data[p+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  if (!state.view || state.view.n > N) state.view = {r0:0,c0:0,n:N};
+}
+
+// geometry
+const base = $('base'), ov = $('overlay');
+let G = {};
+function layout(){
+  const W = $('wrap').clientWidth;
+  const gutter = 92;
+  const size = Math.max(260, Math.min(W - gutter - 4, 880, window.innerHeight - 150));
+  const dpr = window.devicePixelRatio || 1;
+  G = {gutter, size, dpr, W: gutter+size+4, H: gutter+size+4};
+  for (const cv of [base, ov]){ cv.width = G.W*dpr; cv.height = G.H*dpr; cv.style.width = G.W+'px'; cv.style.height = G.H+'px'; }
+}
+function cellPx(){ return G.size / state.view.n; }
+
+function css(v){ return getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(v).trim(); }
+
+function groupsInView(){
+  const key = GROUPKEY[state.order]; if (!key) return [];
+  const out = []; let start = 0;
+  for (let k=1;k<=N;k++){
+    const a = T[order[k-1]], b = k<N ? T[order[k]] : null;
+    const ka = a.f==='Photoreceptors' ? 'Photoreceptors' : key(a);
+    const kb = b ? (b.f==='Photoreceptors' ? 'Photoreceptors' : key(b)) : null;
+    if (ka !== kb){ out.push({name:ka, s:start, e:k}); start = k; }
+  }
+  return out;
+}
+
+function draw(){
+  const c = base.getContext('2d'), {gutter, size, dpr} = G, V = state.view, cp = cellPx();
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,G.W,G.H);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(off, V.c0, V.r0, V.n, V.n, gutter, gutter, size, size);
+  c.strokeStyle = css('--grid'); c.lineWidth = 1;
+  c.strokeRect(gutter-.5, gutter-.5, size+1, size+1);
+  // group separators + labels
+  const groups = groupsInView();
+  c.font = '11px system-ui, sans-serif'; c.fillStyle = css('--text-secondary');
+  c.strokeStyle = css('--sep');
+  const showNames = cp >= 9;
+  for (const g of groups){
+    for (const axis of ['r','c']){
+      const o = axis==='r'?V.r0:V.c0;
+      const p = (g.s - o)*cp;
+      if (p > 0 && p < size){
+        c.beginPath();
+        if (axis==='r'){ c.moveTo(gutter, gutter+p); c.lineTo(gutter+size, gutter+p); }
+        else { c.moveTo(gutter+p, gutter); c.lineTo(gutter+p, gutter+size); }
+        c.stroke();
+      }
+    }
+  }
+  if (showNames){
+    // per-type labels
+    const fs = Math.min(12, Math.max(8, cp*0.8));
+    c.font = fs+'px system-ui, sans-serif'; c.fillStyle = css('--text-primary');
+    c.textAlign='right'; c.textBaseline='middle';
+    for (let k=0;k<V.n;k++){ const t = T[order[V.r0+k]]; if(!t) break; c.fillText(t.n, gutter-6, gutter+(k+.5)*cp); }
+    c.save();
+    for (let k=0;k<V.n;k++){ const t = T[order[V.c0+k]]; if(!t) break; c.save(); c.translate(gutter+(k+.5)*cp, gutter-6); c.rotate(-Math.PI/2); c.textAlign='left'; c.fillText(t.n,0,0); c.restore(); }
+    c.restore();
+  } else if (groups.length){
+    // group labels where room
+    c.textBaseline='middle';
+    for (const g of groups){
+      for (const axis of ['r','c']){
+        const o = axis==='r'?V.r0:V.c0;
+        const a = Math.max(0,(g.s-o)*cp), b = Math.min(size,(g.e-o)*cp);
+        if (b-a < 11) continue;
+        const name = shortName(g.name);
+        if (axis==='r'){ c.textAlign='right'; c.fillText(fit(c,name,gutter-8), gutter-6, gutter+(a+b)/2); }
+        else { c.save(); c.translate(gutter+(a+b)/2, gutter-6); c.rotate(-Math.PI/2); c.textAlign='left'; c.fillText(fit(c,name,gutter-8),0,0); c.restore(); }
+      }
+    }
+  }
+  // axis titles
+  c.fillStyle = css('--text-secondary'); c.font = '11px system-ui, sans-serif'; c.textAlign='left'; c.textBaseline='alphabetic';
+  c.fillText('to →', 4, 14); c.fillText('from ↓', 4, 30);
+  drawOverlay();
+}
+const SHORT = {'Distal Medulla':'Dm','Proximal Medulla':'Pm','Serpentine Medulla':'Sm','Transmedullary':'Tm','Transmedullary Y':'TmY','Lobula Intrinsic':'Li','Lobula Plate Intrinsic':'LPi','Medulla Intrinsic':'Mi','Lamina Monopolar':'L1–L5','Translobula Plate':'Tlp','Y Neuron':'Y','T4 Neuron':'T4','T5 Neuron':'T5','Lobula Medulla Tangential':'LMt','Lobula Medulla Amacrine':'LMa','Medulla Lobula Tangential':'MLt','Proximal Distal Medulla Tangential':'PDt','Distal Medulla Dorsal Rim Area':'DmDRA','Lobula Lobula Plate Tangential':'LLPt','Lamina Wide Field':'Lawf','Centrifugal':'C2/C3','Lamina Intrinsic':'Lai','Lamina Tangential':'Lat','Medulla Lobula Lobula Plate Amacrine':'Am1','T1 Neuron':'T1','T2 Neuron':'T2','T3 Neuron':'T3','Photoreceptors':'R'};
+function shortName(n){ return SHORT[n] || n.replace('Cluster','Cl. '); }
+function fit(c,s,w){ if (c.measureText(s).width<=w) return s; while(s.length>2 && c.measureText(s+'…').width>w) s=s.slice(0,-1); return s+'…'; }
+
+let hover = null, drag = null;
+function drawOverlay(){
+  const c = ov.getContext('2d'), {gutter,size,dpr} = G, V = state.view, cp = cellPx();
+  c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,G.W,G.H);
+  const hl = css('--hl');
+  // selected type: row + column outline
+  if (state.sel != null){
+    const k = order.indexOf(state.sel);
+    if (k >= 0){
+      c.strokeStyle = hl; c.lineWidth = 1.5;
+      const rr = (k - V.r0)*cp, cc = (k - V.c0)*cp;
+      if (rr > -cp && rr < size) c.strokeRect(gutter, gutter+rr, size, Math.max(cp,1.5));
+      if (cc > -cp && cc < size) c.strokeRect(gutter+cc, gutter, Math.max(cp,1.5), size);
+    }
+  }
+  if (hover){
+    c.fillStyle = isDark() ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.05)';
+    c.fillRect(gutter, gutter+hover.r*cp, size, cp);
+    c.fillRect(gutter+hover.c*cp, gutter, cp, size);
+    c.strokeStyle = css('--text-primary'); c.lineWidth = 1.5;
+    c.strokeRect(gutter+hover.c*cp-1, gutter+hover.r*cp-1, cp+2, cp+2);
+  }
+  if (drag && drag.moved){
+    const x0 = Math.min(drag.x0,drag.x1), y0 = Math.min(drag.y0,drag.y1);
+    const s = Math.max(Math.abs(drag.x1-drag.x0), Math.abs(drag.y1-drag.y0));
+    c.fillStyle = 'rgba(37,125,224,.12)'; c.strokeStyle = '#257de0'; c.lineWidth = 1;
+    c.fillRect(x0,y0,s,s); c.strokeRect(x0+.5,y0+.5,s,s);
+  }
+}
+
+function cellAt(ev){
+  const rect = ov.getBoundingClientRect(); const x = ev.clientX-rect.left, y = ev.clientY-rect.top;
+  const cp = cellPx(); const c = Math.floor((x-G.gutter)/cp), r = Math.floor((y-G.gutter)/cp);
+  const inside = x>=G.gutter && y>=G.gutter && c>=0 && r>=0 && c<state.view.n && r<state.view.n;
+  return {x,y,r,c,inside};
+}
+
+const tip = $('tip');
+function line(k, v){ const d=document.createElement('div'); const a=document.createElement('span'); a.className='k'; a.textContent=k+' '; const b=document.createElement('span'); b.textContent=v; d.append(a,b); return d; }
+function showTip(ev, r, c){
+  const i = order[state.view.r0+r], j = order[state.view.c0+c]; if (i==null||j==null){ hideTip(); return; }
+  const s = M[i*NALL+j], a = T[i], b = T[j];
+  tip.replaceChildren();
+  const v = document.createElement('div'); v.className='v';
+  v.textContent = s>0 ? fmt(s)+' synapses' : 'no connection';
+  const h = document.createElement('div'); h.style.margin='2px 0 4px'; h.textContent = a.n+' → '+b.n;
+  tip.append(v,h);
+  if (s>0){
+    tip.append(line('share of '+b.n+' input:', pct(s/b.tin)));
+    tip.append(line('share of '+a.n+' output:', pct(s/a.tout)));
+    if (s < state.thr) tip.append(line('', '(hidden by threshold)'));
+  }
+  tip.append(line(a.n+':', (NTN[a.nt]||a.nt)+' · '+shortGroup(a)));
+  tip.append(line(b.n+':', (NTN[b.nt]||b.nt)+' · '+shortGroup(b)));
+  tip.style.display='block';
+  const w = tip.offsetWidth, hgt = tip.offsetHeight;
+  let x = ev.clientX+14, y = ev.clientY+14;
+  if (x+w > window.innerWidth-8) x = ev.clientX-w-14;
+  if (y+hgt > window.innerHeight-8) y = ev.clientY-hgt-14;
+  tip.style.left = x+'px'; tip.style.top = y+'px';
+}
+function shortGroup(t){ return t.f + (t.c && t.c!=='Photoreceptors' ? ', '+t.c.replace('Cluster','cluster ') : ''); }
+function hideTip(){ tip.style.display='none'; }
+
+ov.addEventListener('pointerdown', ev => {
+  const p = cellAt(ev); if (!p.inside) return;
+  drag = {x0:p.x, y0:p.y, x1:p.x, y1:p.y, moved:false, alt: ev.altKey, r:p.r, c:p.c};
+  ov.setPointerCapture(ev.pointerId);
+});
+ov.addEventListener('pointermove', ev => {
+  const p = cellAt(ev);
+  if (drag){
+    drag.x1 = Math.min(Math.max(p.x,G.gutter), G.gutter+G.size); drag.y1 = Math.min(Math.max(p.y,G.gutter), G.gutter+G.size);
+    if (Math.abs(drag.x1-drag.x0)>5 || Math.abs(drag.y1-drag.y0)>5) drag.moved = true;
+    hover = null; hideTip(); drawOverlay(); return;
+  }
+  if (p.inside){ hover = {r:p.r,c:p.c}; showTip(ev,p.r,p.c); } else { hover=null; hideTip(); }
+  drawOverlay();
+});
+ov.addEventListener('pointerleave', ()=>{ if(!drag){ hover=null; hideTip(); drawOverlay(); } });
+ov.addEventListener('pointerup', ev => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.moved){
+    const cp = cellPx(), V = state.view;
+    const s = Math.max(Math.abs(d.x1-d.x0), Math.abs(d.y1-d.y0));
+    const n = Math.max(6, Math.round(s/cp));
+    let c0 = V.c0 + Math.floor((Math.min(d.x0,d.x1)-G.gutter)/cp), r0 = V.r0 + Math.floor((Math.min(d.y0,d.y1)-G.gutter)/cp);
+    c0 = Math.max(0, Math.min(c0, N-n)); r0 = Math.max(0, Math.min(r0, N-n));
+    state.view = {r0, c0, n: Math.min(n, N)};
+    $('reset').disabled = false; draw();
+  } else {
+    const k = d.alt ? state.view.c0+d.c : state.view.r0+d.r;
+    select(order[k]);
+  }
+});
+ov.addEventListener('dblclick', resetZoom);
+function resetZoom(){ state.view = {r0:0,c0:0,n:N}; $('reset').disabled = true; draw(); }
+$('reset').onclick = resetZoom;
+
+function select(i){
+  state.sel = i; renderPanel(); drawOverlay();
+}
+function renderPanel(){
+  const P = $('panel'); P.replaceChildren();
+  const i = state.sel; if (i==null) return;
+  const t = T[i];
+  const h = document.createElement('h2'); h.textContent = t.n;
+  const m = document.createElement('div'); m.className='meta';
+  m.textContent = `${t.cells ? t.cells+' cells · ' : ''}${NTN[t.nt]||t.nt} · ${shortGroup(t)} · total in ${fmt(t.tin)} / out ${fmt(t.tout)} synapses`;
+  P.append(h,m);
+  for (const dir of ['in','out']){
+    const rows = [];
+    for (let k=0;k<NALL;k++){ const s = dir==='in' ? M[k*NALL+i] : M[i*NALL+k]; if (s>0) rows.push([k,s]); }
+    rows.sort((a,b)=>b[1]-a[1]);
+    const tot = dir==='in' ? t.tin : t.tout;
+    const tb = document.createElement('table');
+    const hd = document.createElement('tr');
+    for (const [txt,cls] of [[dir==='in'?'Top inputs (from)':'Top outputs (to)',''],['synapses','n'],[dir==='in'?'% of input':'% of output','n']]){ const th=document.createElement('th'); th.textContent=txt; if(cls) th.style.textAlign='right'; hd.appendChild(th); }
+    tb.appendChild(hd);
+    const top = rows.slice(0,10), max = top.length ? top[0][1] : 1;
+    for (const [k,s] of top){
+      const tr = document.createElement('tr');
+      const a = document.createElement('td'); const ln = document.createElement('a'); ln.textContent = T[k].n; ln.onclick = ()=>select(k); a.appendChild(ln);
+      const b = document.createElement('td'); b.className='n';
+      const bar = document.createElement('span'); bar.className='bar'; bar.style.width = Math.max(2, 40*s/max)+'px';
+      b.append(bar, document.createTextNode(fmt(s)));
+      const c = document.createElement('td'); c.className='n'; c.textContent = pct(s/tot);
+      tr.append(a,b,c); tb.appendChild(tr);
+    }
+    if (!top.length){ const tr=document.createElement('tr'); const td=document.createElement('td'); td.colSpan=3; td.textContent='none within these 230 types'; tr.appendChild(td); tb.appendChild(tr); }
+    P.appendChild(tb);
+  }
+  const note = document.createElement('div'); note.className='empty'; note.style.fontSize='12px';
+  note.textContent = 'Its row (outputs) and column (inputs) are outlined in the matrix. Percentages count all partners, including boundary types outside this matrix.';
+  P.appendChild(note);
+}
+
+function drawLegend(){
+  const s = scaleInfo(), dark = isDark(), cv = $('leg'), c = cv.getContext('2d');
+  for (let x=0;x<cv.width;x++){ const col = rampAt(x/(cv.width-1), dark); c.fillStyle=`rgb(${col})`; c.fillRect(x,0,1,cv.height); }
+  $('legLabel').textContent = s.label;
+  const tk = $('legTicks'); tk.replaceChildren();
+  for (const v of s.ticks){ const sp=document.createElement('span'); sp.style.left = (u(v)*100)+'%'; sp.textContent = s.tf(v); tk.appendChild(sp); }
+}
+
+function full(){ buildImage(); layout(); draw(); drawLegend(); }
+$('mode').onchange = e => { state.mode = e.target.value; buildImage(); draw(); drawLegend(); };
+$('order').onchange = e => { state.order = e.target.value; state.view=null; $('reset').disabled=true; buildImage(); draw(); };
+$('thr').onchange = e => { state.thr = +e.target.value; buildImage(); draw(); };
+$('pr').onchange = e => { state.pr = e.target.checked; state.view=null; $('reset').disabled=true; if(!state.pr && state.sel>=NI) state.sel=null; renderPanel(); buildImage(); draw(); };
+$('find').addEventListener('change', e => {
+  const q = e.target.value.trim().toLowerCase(); if(!q) return;
+  let i = T.findIndex(t=>t.n.toLowerCase()===q); if (i<0) i = T.findIndex(t=>t.n.toLowerCase().startsWith(q));
+  if (i<0) return;
+  if (i>=NI && !state.pr){ state.pr = true; $('pr').checked = true; buildImage(); }
+  // zoom to a window centred on the type's diagonal
+  const k = order.indexOf(i), n = Math.min(N, 40), s0 = Math.max(0, Math.min(k - Math.floor(n/2), N-n));
+  state.view = {r0:s0, c0:s0, n}; $('reset').disabled = false;
+  draw(); select(i);
+});
+new MutationObserver(full).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', full);
+let rt; window.addEventListener('resize', ()=>{ clearTimeout(rt); rt=setTimeout(()=>{ layout(); draw(); },100); });
+full();
+})();
+</script>
+</body>
+</html>
